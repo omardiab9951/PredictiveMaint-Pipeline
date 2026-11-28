@@ -4,14 +4,16 @@
 
 **Course:** Data Cleansing & Migration (university)  
 **Prepared for:** Four-member project team  
-**Issue date:** 28 November 2026  
-**Version:** 1.1  
+**Issue date:** 29 November 2026  
+**Version:** 1.2  
 **Current planning window:** Sprint 2 (proposed dates: 28 November–4 December 2026)  
-**Development status:** Not Started, based on the latest evidence available in the prior report; no newer implementation evidence was supplied with this update.
+**Development status:** In Progress — Sprint 1 ingestion and EDA deliverables are completed; cleaning and later stages are not yet evidenced.
+
+**Status note:** “Completed (deliverable done; peer review and Git merge pending)” in this report corresponds to “In Review” in the Agile plan. Both describe the saved notebook deliverables, not project-level Definition of Done.
 
 The team plans to build a repeatable pipeline for the synthetic, CC0 Machine Degradation dataset. Data cleansing and preparation are the main focus; the final sprint includes a brief comparison of two light RUL models.
 
-**Planning dates are proposals, not evidence that work has begun.** This revision updates the planned sprint structure to match the Agile plan. It does not claim that any development task has started or been completed.
+**Planning dates are proposals, not evidence that work has begun.** Sprint 1 ingestion and EDA deliverables are evidenced by executed notebooks; no other development task is claimed as started or completed.
 
 ## Contents
 
@@ -43,6 +45,8 @@ All items below are suggestions recorded in the initial project brief; final ado
 | Notebooks | Jupyter notebooks | Suggested; final adoption not specified |
 | Version control | GitHub | Suggested; final adoption not specified |
 
+**Current execution environment:** The saved notebooks run on Anaconda base, Python 3.13.9, kernel `anaconda-base`. The planned Python 3.12 `.venv` was abandoned because its Python installation was missing. Teammates may have different versions. System is not yet a Git repository.
+
 ## 2. Purpose and Recordkeeping Principles
 
 This report is the central, versioned record of PredictiveMaint-Pipeline’s verified progress, decisions, and planned work. Update it when the team supplies new, confirmed information. The editable Word document is the working master; the PDF is a shareable snapshot of the same report version.
@@ -60,16 +64,16 @@ This report is the central, versioned record of PredictiveMaint-Pipeline’s ver
 | Progress area | Status recorded in the available baseline |
 |---|---|
 | Planning | Completed — project idea, scope, team roles, and Agile Scrum plan are defined. The plan has since been revised to combine the former Sprints 1 and 2 into one extended Sprint 1. |
-| Development work | Not Started in the latest supplied status. No newer development evidence was supplied with this report update. |
-| Current planning stage | Sprint 2 is the current planned window (28 November–4 December 2026); actual start/progress has not been confirmed. |
+| Development work | In Progress — Sprint 1 (22–27 November 2026) has ended. Ingestion and EDA are completed deliverables; cleaning, the change log, clean files, and draft validation rules carry over into Sprint 2. |
+| Current planning stage | Sprint 1 (22–27 November 2026) has ended. Cleaning, the change log, clean files, and draft validation rules carry over into Sprint 2 (28 November–4 December 2026). |
 
 ### 3.1 Planning baseline
 
-Planning defines the project idea and scope, the four-member role proposal, and the Agile Scrum plan. This update consolidates the former data inspection and cleaning sprints into one longer Sprint 1 and renumbers the remaining work as Sprints 2 and 3. It does not demonstrate implementation or completion of any data-pipeline stage.
+Planning defines the project idea and scope, the four-member role proposal, and the Agile Scrum plan. This update consolidates the former data inspection and cleaning sprints into one longer Sprint 1 and renumbers the remaining work as Sprints 2 and 3. This restructuring itself does not demonstrate implementation; implementation evidence is recorded in sections 4 and 5.
 
 ### 3.2 Current stage boundary
 
-Development status remains Not Started based on the latest status supplied in the prior report; no subsequent progress evidence was provided. Sprint and buffer dates are proposed planning dates only. A scheduled date never changes a status. No data profiling, cleaning, validation, feature engineering, modeling, code review, test, or delivery evidence is recorded in the supplied baseline.
+Sprint 1 (22–27 November 2026) has ended. Ingestion and EDA are evidenced by the saved notebooks; cleaning, validation, feature engineering, modeling, code review, test, and delivery evidence remain not yet evidenced. Sprint and buffer dates are proposed planning dates only. A scheduled date never changes a status.
 
 ## 4. Development Roadmap and Progress Tracker
 
@@ -78,32 +82,32 @@ The dates below are proposed windows. A completion date is recorded only when co
 | Stage / sprint | Status | Main deliverables / record | Completion date |
 |---|---|---|---|
 | Project planning | Completed | Idea, scope, roles, and revised three-sprint Agile Scrum plan are defined. | Not provided |
-| Sprint 1 — 22–27 Nov 2026 (proposed) | Not Started, based on latest supplied status | Ingestion, EDA, problem list, cleaning decisions, cleaned copies, change log, draft validation rules, EDA/cleaning report sections, and small-sample modeling scaffold. | Not provided |
-| Sprint 2 — 28 Nov–4 Dec 2026 (proposed) | Not Started | Validation, integration, README-based RUL target, past-cycle features, and `data/processed/model_ready.csv`. | Not provided |
+| Sprint 1 — 22–27 Nov 2026 (proposed) | In Progress — Sprint 1 has ended; ingestion and EDA are completed deliverables, while cleaning, the change log, clean files, and draft validation rules carry over into Sprint 2. | Ingestion, EDA, problem list, cleaning decisions, cleaned copies, change log, draft validation rules, EDA/cleaning report sections, and small-sample modeling scaffold. | Not provided |
+| Sprint 2 — 28 Nov–4 Dec 2026 (proposed) | Not Started | Validation, integration, README-based RUL target, past-cycle features, and `data/processed/model_ready.csv`. Carried over from Sprint 1 (not yet evidenced): cleaning, change log, clean files, draft validation rules. | Not provided |
 | Sprint 3 — 5–11 Dec 2026 (proposed) | Not Started | Linear Regression and Random Forest; machine-based Group K-Fold; MAE and RMSE; final report, presentation, and code review. | Not provided |
 | Buffer — 12–14 Dec 2026 (proposed) | Not Started | Final fixes and submission. | Not provided |
 
-**Status key:** **Completed** means supplied evidence confirms the listed work is complete. **Planned (proposal)** means scheduled or intended work only. **In Progress** means verified work has begun but is unfinished. **Not Started** means no work is reported as begun. The sprint and buffer dates remain proposals; the available development status is Not Started.
+**Status key:** **Completed** means supplied evidence confirms the listed work is complete. **Planned (proposal)** means scheduled or intended work only. **In Progress** means verified work has begun but is unfinished. **Not Started** means no work is reported as begun. Sprint and buffer dates remain proposals. 'Completed (deliverable done; peer review and Git merge pending)' is a qualified form of Completed used for the Sprint 1 notebook deliverables.
 
 ## 5. Pipeline Stage Record
 
-Every pipeline stage below is **Not Started** according to the latest supplied project status. Inputs and outputs are planned; no file or result listed here is claimed to exist.
+Ingestion and EDA are **Completed (deliverable done; peer review and Git merge pending)** based on saved notebook outputs. Cleaning and all later stages remain **Not Started** or not yet evidenced. Inputs and outputs for those stages remain planned.
 
 ### 5.1 Ingestion
 
-**Responsible:** Member 1. **Purpose:** Load and inventory the three supplied CSVs without changing source data. **Planned input:** `readings.csv`, `units.csv`, `ground_truth.csv`, dataset README, and `schema.yaml` when available. **Planned output:** `notebooks/01_ingest.ipynb` with observed shapes, fields, and types. **Status:** Not Started.
+**Responsible:** Member 1. **Purpose:** Load and inventory the three supplied CSVs without changing source data. **Planned input:** `readings.csv`, `units.csv`, `ground_truth.csv`, dataset README, and `schema.yaml` when available. **Planned output:** `notebooks/01_ingest.ipynb` with observed shapes, fields, and types. **Status:** Completed (deliverable done; peer review and Git merge pending). Evidence: executed `01_ingest.ipynb`, 26 cells, 0 error outputs, dated 2026-11-28; saved outputs record shapes, columns, dtypes, descriptive statistics, unique values, missing values, and duplicates.
 
 ### 5.2 EDA
 
-**Responsible:** Member 1; others may review. **Purpose:** Observe and document data quality only—no fixing or cleaning during EDA. **Planned input:** Read-only raw files and ingestion notes. **Planned output:** `logs/problem_list.md` and simple notebook charts. **Status:** Not Started.
+**Responsible:** Member 1; others may review. **Purpose:** Observe and document data quality only—no fixing or cleaning during EDA. **Planned input:** Read-only raw files and ingestion notes. **Planned output:** `logs/problem_list.md` and simple notebook charts. **Status:** Completed (deliverable done; peer review and Git merge pending). Evidence: executed `02_eda.ipynb`, 35 cells, 0 error outputs, dated 2026-11-28; section 5 contains 17 passing integrity checks and the recorded missingness, sensor, and outlier findings. Note: the section 5 findings are not yet added to `logs/problem_list.md`.
 
 ### 5.3 Cleaning
 
-**Responsible:** Member 2; owns the change log. **Purpose:** Apply justified, per-machine treatment to confirmed issues. Consider forward-fill or interpolation where appropriate; never replace missing readings with a global mean. **Planned input:** Raw files, problem list, and confirmed schema. **Planned output:** Cleaned copies plus `logs/change_log.csv` recording each change and its reason/count. **Planned sprint:** Sprint 1. **Status:** Not Started.
+**Responsible:** Member 2; owns the change log. **Purpose:** Apply justified, per-machine treatment to confirmed issues. Consider forward-fill or interpolation where appropriate; never replace missing readings with a global mean. **Planned input:** Raw files, problem list, and confirmed schema. **Planned output:** Cleaned copies plus `logs/change_log.csv` recording each change and its reason/count. **Planned sprint:** Sprint 1; carried over into Sprint 2. **Status:** Not Started. The 25 negative `tool_wear_min` values remain undecided and no correction has been applied.
 
 ### 5.4 Validation
 
-**Responsible:** Member 3. **Purpose:** Check schema, types, ranges, IDs, cycle consistency, and remaining missing values; return failures for correction and recheck. **Planned input:** Cleaned files and draft rules. **Planned output:** `logs/validation_report.csv`. Draft validation rules are planned in Sprint 1; validation execution is planned in Sprint 2. **Status:** Not Started.
+**Responsible:** Member 3. **Purpose:** Check schema, types, ranges, IDs, cycle consistency, and remaining missing values; return failures for correction and recheck. **Planned input:** Cleaned files and draft rules. **Planned output:** `logs/validation_report.csv`. Draft validation rules are planned in Sprint 1; validation execution is planned in Sprint 2. **Status:** Not Started. Draft validation rules and a validation report are not yet evidenced.
 
 ### 5.5 Integration
 
@@ -202,14 +206,19 @@ PredictiveMaint-Pipeline/
 | Record item | Current record / open information |
 |---|---|
 | Sprint plan | Revised from four sprints to three: Sprint 1 combines inspection and cleaning; Sprint 2 covers validation and feature engineering; Sprint 3 covers modeling and final submission. |
-| Dataset column names | Not yet known; obtain actual names from `schema.yaml` after the data is opened. |
-| Missing-value strategy | Not yet decided; determine by field and machine after examining evidence. |
+| Dataset column names | Confirmed in the executed ingestion and EDA notebooks; the readings fields, units fields, ground_truth fields, and sensor names are recorded in the notebook data dictionary and outputs. |
+| Missing-value strategy | Not yet decided. Per-machine forward-fill from past cycles is feasible because every machine has all three control types; interpolation would use future cycles and risks leakage. The decision belongs to the cleaning stage and must be logged. |
 | RUL definition | Use the failure definition in the dataset README before creating the target. |
 | Project name | Final project name: PredictiveMaint-Pipeline. |
-| Technology stack | Python, pandas, NumPy, matplotlib/seaborn, scikit-learn, Jupyter, and GitHub are suggested; final adoption not specified. |
+| Technology stack | The notebooks currently run on Anaconda base, Python 3.13.9, kernel `anaconda-base`. The planned Python 3.12 `.venv` was abandoned because its Python installation was missing. Teammates may have different versions; no Git repository is currently evidenced. |
 | Implementation assignments | Proposed roles only until the team confirms them. |
-| Implementation and results evidence | No new evidence supplied with this update. The latest status in the prior report says no code, loaded/profiled/cleaned data, metrics, or model is reported. |
+| Implementation and results evidence | Ingestion and EDA are evidenced by the saved executed notebooks. Cleaning, the change log, clean files, draft validation rules, integration, feature engineering, processed data, modeling, final report, and presentation are not yet evidenced. |
+| XGBoost scope | Open decision: confirm with the professor whether XGBoost is required. The current plan and report list Linear Regression and Random Forest. Decide before Sprint 3. |
+| Leakage controls | `rul_cycles`, `machine_failure`, `failure_mode`, and `damage` must not be used as model inputs. |
+| Outlier thresholds | If reused during cleaning, thresholds should be computed from training machines only. The EDA outlier bounds are statistical flags and were not applied. |
+| Negative tool wear | The 25 negative `tool_wear_min` values are preserved pending investigation and a logged cleaning decision. |
 | Synthetic-data disclosure | Mandatory: identify the Machine Degradation dataset as synthetic in the final report and presentation. |
+| Process incidents | Resolved incidents: broken Python environment repaired; notebook changes were overwritten by an older editor copy and re-added/re-checked from disk; AI-created scratch scripts were removed. |
 
 ## 9. Version History
 
@@ -217,6 +226,7 @@ PredictiveMaint-Pipeline/
 |---|---|---|
 | 1.0 | 19 November 2026 | Initial baseline recording project scope, proposed roles, four-sprint plan, pipeline stages, and development status as Not Started. |
 | 1.1 | 28 November 2026 | Updated planned workflow to three sprints: combined the former Sprints 1 and 2 into Sprint 1; renumbered validation/feature work and modeling/submission to Sprints 2 and 3; updated sprint dates to 22 Nov–11 Dec and the buffer to 12–14 Dec; updated Scrum Master rotation. No implementation progress was added. |
+| 1.2 | 29 November 2026 | Recorded completed ingestion and EDA deliverables from the executed notebooks; recorded Sprint 1 closure and carryover of cleaning work into Sprint 2; updated environment, incidents, risks, and open decisions. |
 
 ## 10. Future Update Procedure
 

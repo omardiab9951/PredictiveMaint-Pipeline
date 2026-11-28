@@ -10,6 +10,8 @@ The plan now has **three sprints**: Sprint 1 combines the original data-inspecti
 
 **Team planning guide:** 22 November–14 December 2026
 
+**Status note:** “In Review” in this plan corresponds to “Completed (deliverable done; peer review and Git merge pending)” in the Master report. Both describe the saved notebook deliverables, not project-level Definition of Done.
+
 # 1. Scrum in one minute
 
 Scrum divides a large project into short, fixed-length work periods called **sprints**. At the start, the team chooses a set of tasks. During the sprint, members share progress and raise blockers. At the end, they show what works, get feedback, and agree on one improvement for the next sprint. Each sprint should leave something useful that can be inspected.
@@ -46,7 +48,7 @@ The backlog is the ordered list of work the team may do. Priorities put safe, re
 | 1 — P0 | Set up and inspect | S1-1 to S1-5: create the shared workspace; read the dataset documentation; ingest and inspect all three files; complete EDA; record the problem list. |
 | 2 — P0 | Clean and log | S1-6 to S1-9: choose safe per-machine missing-value methods; clean confirmed issues; save clean copies; record every change. |
 | 3 — P0 | Validate and prepare | S1-10; S2-1 to S2-5: draft validation rules; validate; integrate; create the RUL target; build past-only features; export the model-ready file. |
-| 4 — P1 | Model and evaluate | S1-10; S3-1 to S3-4: prepare a small-sample code scaffold early; compare the two required models with a machine-based split and report MAE and RMSE. |
+| 4 — P1 | Model and evaluate | S1-12; S3-1 to S3-4: prepare a small-sample code scaffold early; compare the two required models with a machine-based split and report MAE and RMSE. |
 | 5 — P1 | Explain and submit | S1-11; S2-6; S3-5 to S3-7: write report sections as work proceeds; finish the report and presentation; review the code and run instructions. |
 
 # 5. Sprint 1 — Understand and clean the data
@@ -59,20 +61,22 @@ During the first part of this sprint, observe and document the data before chang
 
 | Task ID | Task | Owner | Input | Output file | Done when |
 |---|---|---|---|---|---|
-| S1-1 | Set up the shared repository and folders. | M1; all | Project brief and team agreement | `README.md`; starter tree | All members can open the project; raw files have a protected home. |
-| S1-2 | Read dataset README and schema. | M1 | `data/raw/README.md`; `schema.yaml` | `logs/problem_list.md` notes | Purpose, file meanings, and real field names are recorded; questions are listed. |
-| S1-3 | Load the three CSVs; check shape, columns, and types in notebook 01. | M1 | Three raw CSV files; schema | `notebooks/01_ingest.ipynb` | All files load; observed shapes and types are recorded; raw files are unchanged. |
-| S1-4 | Explore all files: missingness, duplicates, outliers, distributions, cycle order, and ID/cycle alignment. | M1; M2–M4 review | Raw files; notebook 01 | `notebooks/02_eda.ipynb`; histograms and missing-value plots | Findings are documented for each file; no data is fixed during EDA; chart labels use confirmed schema names. |
-| S1-5 | Write the observed issues and open questions. | M1 | EDA notes and charts | `logs/problem_list.md` | Every issue has a file, field or generic placeholder, evidence, and a question or next action. |
-| S1-6 | Define a missing-value method for each affected field and machine. | M2 | `problem_list.md`; raw data; schema | Cleaning rules in `notebooks/03_cleaning.ipynb` | Method is justified; per-machine forward-fill or interpolation is considered; global mean is not used. |
-| S1-7 | Resolve confirmed duplicates, outliers, and incorrect types. | M2 | Raw files; approved rules; problem list | `notebooks/03_cleaning.ipynb` | Each fix is evidence-based; real spikes are not removed as sensor errors without review. |
-| S1-8 | Save cleaned copies of all three files. | M2 | Raw files; cleaning notebook | `data/clean/readings_clean.csv`; `units_clean.csv`; `ground_truth_clean.csv` | All three clean files exist; row and field changes are traceable; raw files are untouched. |
-| S1-9 | Record what changed, how many rows, and why. | M2 | Cleaning steps and before/after counts | `logs/change_log.csv` | Every change has a reason and count; unchanged data is not described as changed. |
-| S1-10 | Draft pass/fail validation rules. | M3 | Schema; problem list; cleaning rules | Draft in `notebooks/04_validation.ipynb` | Rules cover types, ranges, IDs, cycle consistency, and remaining missing values. |
-| S1-11 | Start report sections on EDA and cleaning. | M1 and M4 | EDA notes; problem list; change log as it grows | `reports/` report source | Findings and cleaning choices are explained clearly; unknown field names are checked against the schema. |
-| S1-12 | Prepare a modeling-code scaffold on a small sample. | M4 | Small sample; schema; project setup | `src/modeling.py` draft | Code can load the sample and shows where target, features, and evaluation will go; no final result is claimed. |
+| S1-1 | Set up the shared repository and folders. | M1; all | Project brief and team agreement | `README.md`; starter tree | All members can open the project; raw files have a protected home. Status: In Progress — folder structure exists in System; Git repository not yet created. |
+| S1-2 | Read dataset README and schema. | M1 | `data/raw/README.md`; `schema.yaml` | `logs/problem_list.md` notes | Purpose, file meanings, and real field names are recorded; questions are listed. Status: To Do — not yet evidenced as a separately completed task. |
+| S1-3 | Load the three CSVs; check shape, columns, and types in notebook 01. | M1 | Three raw CSV files; schema | `notebooks/01_ingest.ipynb` | All files load; observed shapes and types are recorded; raw files are unchanged. Status: In Review. Evidence: executed `01_ingest.ipynb` with 26 cells and 0 error outputs; readings, units, and ground_truth profiling is saved. |
+| S1-4 | Explore all files: missingness, duplicates, outliers, distributions, cycle order, and ID/cycle alignment. | M1; M2–M4 review | Raw files; notebook 01 | `notebooks/02_eda.ipynb`; histograms and missing-value plots | Findings are documented for each file; no data is fixed during EDA; chart labels use confirmed schema names. Status: In Review. Evidence: executed `02_eda.ipynb` with 35 cells and 0 error outputs; section 5 contains 17 passing integrity checks. |
+| S1-5 | Write the observed issues and open questions. | M1 | EDA notes and charts | `logs/problem_list.md` | Every issue has a file, field or generic placeholder, evidence, and a question or next action. Status: In Progress. Evidence: initial issues logged in `logs/problem_list.md`; the integrity, missingness, and outlier-bounds findings from `02_eda` section 5 are not yet added to it. |
+| S1-6 | Define a missing-value method for each affected field and machine. | M2 | `problem_list.md`; raw data; schema | Cleaning rules in `notebooks/03_cleaning.ipynb` | Method is justified; per-machine forward-fill or interpolation is considered; global mean is not used. Status: To Do — not yet evidenced. The missingness pattern is documented, but the treatment decision is still open. |
+| S1-7 | Resolve confirmed duplicates, outliers, and incorrect types. | M2 | Raw files; approved rules; problem list | `notebooks/03_cleaning.ipynb` | Each fix is evidence-based; real spikes are not removed as sensor errors without review. Status: To Do — not yet evidenced. No correction has been applied to the negative tool-wear values. |
+| S1-8 | Save cleaned copies of all three files. | M2 | Raw files; cleaning notebook | `data/clean/readings_clean.csv`; `units_clean.csv`; `ground_truth_clean.csv` | All three clean files exist; row and field changes are traceable; raw files are untouched. Status: To Do — not yet evidenced. `data/clean` is empty. |
+| S1-9 | Record what changed, how many rows, and why. | M2 | Cleaning steps and before/after counts | `logs/change_log.csv` | Every change has a reason and count; unchanged data is not described as changed. Status: To Do — not yet evidenced. |
+| S1-10 | Draft pass/fail validation rules. | M3 | Schema; problem list; cleaning rules | Draft in `notebooks/04_validation.ipynb` | Rules cover types, ranges, IDs, cycle consistency, and remaining missing values. Status: To Do — not yet evidenced. `04_validation.ipynb` remains a placeholder. |
+| S1-11 | Start report sections on EDA and cleaning. | M1 and M4 | EDA notes; problem list; change log as it grows | `reports/` report source | Findings and cleaning choices are explained clearly; unknown field names are checked against the schema. Status: To Do — not yet evidenced. |
+| S1-12 | Prepare a modeling-code scaffold on a small sample. | M4 | Small sample; schema; project setup | `src/modeling.py` draft | Code can load the sample and shows where target, features, and evaluation will go; no final result is claimed. Status: To Do — not yet evidenced. `src/modeling.py` is a stub. |
 
-**Sprint review deliverables:** `notebooks/01_ingest.ipynb`, `notebooks/02_eda.ipynb`, `notebooks/03_cleaning.ipynb`, three files in `data/clean/`, `logs/problem_list.md`, `logs/change_log.csv`, draft validation rules, EDA/cleaning report sections, and the small-sample modeling scaffold. The review confirms the team understands the data, cleaning decisions are evidenced, and raw files were not edited.
+**Sprint review deliverables:** Ingestion and EDA are In Review with saved notebook evidence. Cleaning, clean files, the change log, draft validation rules, EDA/cleaning report sections, and the small-sample modeling scaffold are To Do — not yet evidenced. Raw files were not edited.
+
+Sprint 1 ended on 27 November. Unfinished Sprint 1 tasks carry over into Sprint 2 (28 November–4 December).
 
 # 6. Sprint 2 — Validate and prepare features
 
@@ -252,6 +256,7 @@ Track work in a simple task board, such as Trello or GitHub Projects, with colum
 - Use a fixed random seed for repeatable modeling and evaluation. Record it in the run instructions.
 - Use generic placeholders such as `<sensor_column>` or `<machine_id_column>` until real names are checked in `data/raw/schema.yaml`.
 - Include these packages in `requirements.txt`: `pandas`, `numpy`, `matplotlib`, `seaborn`, `scikit-learn`, and `jupyter`.
+- Current notebook execution uses Anaconda base, Python 3.13.9, kernel `anaconda-base`. The planned Python 3.12 `.venv` was abandoned because its Python installation was missing. Teammates may have different versions.
 
 # 15. Sprint deliverables
 
@@ -269,6 +274,13 @@ Track work in a simple task board, such as Trello or GitHub Projects, with colum
 | Work takes longer than planned. | Use the 12–14 December buffer and keep a visible list of unfinished must-do tasks. |
 | The last sprint becomes too heavy. | Start report writing in Sprint 1 and Sprint 2; limit modeling to the two agreed models and a short results section. |
 | Feature work delays evaluation. | Member 4 prepares the modeling scaffold in Sprint 1; if time is short, simplify features while retaining both models. |
+| Cleaning carried over from Sprint 1 compresses Sprint 2. | Finish S1-6 to S1-9 first, because S2-1 needs the clean files; use the 12–14 December buffer if needed; ask the Product Owner to adjust scope if the carryover is not cleared early in Sprint 2. |
+| The required model scope is unclear. | Confirm with the professor whether XGBoost is required before Sprint 3; the current plan lists Linear Regression and Random Forest. |
+| Cleaning choices introduce leakage or change uncertain values. | Decide how to handle the 25 negative `tool_wear_min` values; use a logged missing-value strategy; exclude leakage columns; derive reused outlier thresholds from training machines only. |
+| Environment differences or missing repository history affect reproducibility. | Record the Anaconda base environment and Python version; note that a Git repository and merge history are not yet evidenced. |
+| Synthetic data is overinterpreted. | Disclose the synthetic dataset limitation in the report and presentation. |
+
+**Resolved process incidents:** the broken Python environment was repaired; an edited notebook was overwritten by an older editor copy and the section was re-added and re-checked from disk; scratch scripts created by an AI tool were removed.
 
 # 17. Final submission checklist
 
