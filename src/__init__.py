@@ -1,0 +1,3 @@
+"""
+PredictiveMaint-Pipeline package.
+"""
