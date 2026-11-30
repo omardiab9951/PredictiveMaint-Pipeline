@@ -70,7 +70,7 @@ SENSOR_COLUMNS = [
 
 # Leakage columns (must be kept out of RUL input features)
 LEAKAGE_COLUMNS = {
-    "readings": [FAILURE_MODE_COL, FAILURE_COL],
+    "readings": [RUL_COL, FAILURE_MODE_COL, FAILURE_COL],
     "units": [LIFE_CYCLES_COL, FAILURE_MODE_COL],
     "ground_truth": [DAMAGE_COL],
 }
