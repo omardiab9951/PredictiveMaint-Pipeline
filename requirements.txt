@@ -1,7 +1,8 @@
 pandas
 numpy
+pyyaml
+scikit-learn
 matplotlib
 seaborn
-scikit-learn
 jupyter
-pyyaml
+pytest
