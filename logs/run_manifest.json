@@ -1,10 +1,10 @@
 {
-  "run_utc": "2026-11-30T10:20:38+00:00",
+  "run_utc": "2026-11-30T10:28:15+00:00",
   "seed": 2026,
   "strict": false,
-  "python": "3.14.4",
-  "pandas": "3.0.2",
-  "numpy": "2.4.4",
+  "python": "3.13.9",
+  "pandas": "2.3.3",
+  "numpy": "2.3.5",
   "raw_sha256": {
     "readings": "2215d85b7b1a8c18499704e7f9d54a3602b3ab2fcef33b54b0fcb33f05419cbf",
     "units": "6cd693d3b3c669c1ec20a94c2f7c022faa84c52c771ab5ae651ebba011ee994c",
