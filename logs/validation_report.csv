@@ -1,0 +1,50 @@
+check_id,table,check,rule,raw_issues,clean_issues,status,owner,notes
+A01_READINGS_SCHEMA,readings,Required columns exist,"All required columns from schema.yaml/data dictionary are present: ['air_temperature_k', 'control_type', 'cycle', 'failure_mode', 'machine_failure', 'process_temperature_k', 'rotational_speed_rpm', 'rul_cycles', 'split', 'tool_wear_invalid_negative', 'tool_wear_min', 'tool_wear_nonmonotonic', 'torque_nm', 'unit_id', 'vibration_mm_s'].",0,0,PASS,,
+A02_READINGS_NUMERIC,readings,Numeric columns are numeric,"Sensor, cycle, RUL, failure indicator, life, and damage fields parse as numeric.",0,0,PASS,,
+A03_READINGS_STRINGS,readings,IDs and categorical values are strings,"Values in ['unit_id', 'control_type', 'split', 'failure_mode'] are strings; missingness is checked separately.",0,0,PASS,,
+A01_UNITS_SCHEMA,units,Required columns exist,"All required columns from schema.yaml/data dictionary are present: ['failure_mode', 'life_cycles', 'split', 'unit_id'].",0,0,PASS,,
+A02_UNITS_NUMERIC,units,Numeric columns are numeric,"Sensor, cycle, RUL, failure indicator, life, and damage fields parse as numeric.",0,0,PASS,,
+A03_UNITS_STRINGS,units,IDs and categorical values are strings,"Values in ['unit_id', 'split', 'failure_mode'] are strings; missingness is checked separately.",0,0,PASS,,
+A01_GROUND_TRUTH_SCHEMA,ground_truth,Required columns exist,"All required columns from schema.yaml/data dictionary are present: ['cycle', 'damage', 'unit_id'].",0,0,PASS,,
+A02_GROUND_TRUTH_NUMERIC,ground_truth,Numeric columns are numeric,"Sensor, cycle, RUL, failure indicator, life, and damage fields parse as numeric.",0,0,PASS,,
+A03_GROUND_TRUTH_STRINGS,ground_truth,IDs and categorical values are strings,Values in ['unit_id'] are strings; missingness is checked separately.,0,0,PASS,,
+A04_INTEGER_FIELDS,readings|units|ground_truth,"Cycle, RUL, failure, and life fields are integers","cycle, rul_cycles, machine_failure, and life_cycles use integer dtypes.",0,0,PASS,,
+A05_HELPER_FLAGS,readings,Cleaning helper flags are binary,"Clean readings contain tool_wear_invalid_negative and tool_wear_nonmonotonic, each in {0,1}.",0,0,PASS,,Both helper flags are required and must contain only 0/1.
+B01_READINGS_PRIMARY_KEY,readings,Primary keys are unique and non-null,"Primary key ['unit_id', 'cycle'] has no null or duplicate rows.",0,0,PASS,,
+B01_UNITS_PRIMARY_KEY,units,Primary keys are unique and non-null,Primary key ['unit_id'] has no null or duplicate rows.,0,0,PASS,,
+B01_GROUND_TRUTH_PRIMARY_KEY,ground_truth,Primary keys are unique and non-null,"Primary key ['unit_id', 'cycle'] has no null or duplicate rows.",0,0,PASS,,
+B02_READINGS_FOREIGN_KEY,readings,Every unit_id exists in units,Every non-null unit_id matches a units row.,0,0,PASS,,
+B02_GROUND_TRUTH_FOREIGN_KEY,ground_truth,Every unit_id exists in units,Every non-null unit_id matches a units row.,0,0,PASS,,
+B03_CROSS_TABLE_ALIGNMENT,readings|ground_truth,Machine-cycle keys align exactly,"The (unit_id, cycle) sets are identical in readings and ground_truth.",0,0,PASS,,
+B04_MACHINE_COUNT,units,Exactly 100 machines are present,schema.yaml/data dictionary specifies 100 machines.,0,0,PASS,,Observed distinct unit_id count: 100.
+C01_CYCLE_START,readings,Each unit starts at cycle 1,The minimum cycle for each unit_id equals 1.,0,0,PASS,,
+C02_CYCLE_CONSECUTIVE,readings,Cycles are consecutive,Sorted cycle values increase by exactly 1 within each unit.,0,0,PASS,,
+C03_LAST_CYCLE_LIFE,readings|units,Last cycle equals life_cycles,Each unit's maximum cycle equals units.life_cycles.,0,0,PASS,,
+C04_RUL_EQUATION,readings|units,RUL equals life_cycles minus cycle,rul_cycles == units.life_cycles - cycle for every row.,0,0,PASS,,
+C05_FAILURE_ON_FINAL,readings,Failure indicator 1 appears only on the final cycle,machine_failure == 1 is allowed only where cycle is the unit's maximum cycle.,0,0,PASS,,
+D01_TOOL_WEAR_NONNEGATIVE,readings,Valid range: tool_wear_min,tool_wear_min >= 0; schema.yaml declares baseline 0.,25,0,PASS,,
+D02_VIBRATION_NONNEGATIVE,readings,Valid range: vibration_mm_s,vibration_mm_s >= 0; schema.yaml sensor response has a positive baseline.,0,0,PASS,,
+D03_TORQUE_NONNEGATIVE,readings,Valid range: torque_nm,torque_nm >= 0; schema.yaml sensor response has a positive baseline.,0,0,PASS,,
+D04_TEMPERATURES_POSITIVE,readings,"Valid range: process_temperature_k, air_temperature_k",Both temperatures > 0; schema.yaml gives positive Kelvin baselines.,0,0,PASS,,
+D05_RPM_POSITIVE,readings,Valid range: rotational_speed_rpm,rotational_speed_rpm > 0; schema.yaml gives a positive speed baseline.,0,0,PASS,,
+D06_DAMAGE_RANGE,ground_truth,Valid range: damage,"damage is in [0,1], the task-specified domain for the latent damage state; this bound is not inferred from observed values.",0,0,PASS,,
+D07_FAILURE_BINARY,readings,Valid range: machine_failure,"machine_failure is in {0,1}, as defined in the data dictionary.",0,0,PASS,,
+E01_CONTROL_TYPE,readings,Category values use exact allowed spellings,"control_type in {A,B,C}.",0,0,PASS,,
+E02_SPLIT,readings|units,Category values use exact allowed spellings,"split in {train,test}.",0,0,PASS,,
+E03_FAILURE_MODE,readings|units,Category values use exact allowed spellings,"failure_mode in {none, tool_wear, heat_dissipation, power, overstrain}.",0,0,PASS,,
+E04_SPLIT_CONSISTENCY,readings|units,Split agrees per unit,All readings for a unit have the same split as units.split.,0,0,PASS,,
+F01_STRUCTURAL_MISSINGNESS,readings,Structural missingness matches control_type exactly,"Vibration missing for A, torque for B, air temperature for C; no other missing or observed values.",0,0,PASS,,"vibration_mm_s: unexpected missing=0, unexpected observed=0; torque_nm: unexpected missing=0, unexpected observed=0; air_temperature_k: unexpected missing=0, unexpected observed=0"
+F02_TOOL_WEAR_MISSING_FLAG,readings,Tool-wear missing values match invalid-negative flags,Missing tool_wear_min occurs exactly where tool_wear_invalid_negative == 1 and equals raw negative count.,0,0,PASS,,Expected from raw negatives: 25; observed missing: 25.
+F03_OTHER_READINGS_MISSING,readings,No missing values outside approved sensor fields,All non-structural and non-tool-wear readings columns have 0 missing values.,0,0,PASS,,
+F04_UNITS_MISSING,units,No missing values,All units fields have 0 missing values.,0,0,PASS,,
+F04_GROUND_TRUTH_MISSING,ground_truth,No missing values,All ground_truth fields have 0 missing values.,0,0,PASS,,
+H01_READINGS_DUPLICATE_ROWS,readings,No duplicate full rows,DataFrame.duplicated() returns 0 duplicate rows.,0,0,PASS,,
+H02_READINGS_DUPLICATE_KEYS,readings,No duplicate primary keys,"Primary key ['unit_id', 'cycle'] has 0 duplicate keys.",0,0,PASS,,
+H01_UNITS_DUPLICATE_ROWS,units,No duplicate full rows,DataFrame.duplicated() returns 0 duplicate rows.,0,0,PASS,,
+H02_UNITS_DUPLICATE_KEYS,units,No duplicate primary keys,Primary key ['unit_id'] has 0 duplicate keys.,0,0,PASS,,
+H01_GROUND_TRUTH_DUPLICATE_ROWS,ground_truth,No duplicate full rows,DataFrame.duplicated() returns 0 duplicate rows.,0,0,PASS,,
+H02_GROUND_TRUTH_DUPLICATE_KEYS,ground_truth,No duplicate primary keys,"Primary key ['unit_id', 'cycle'] has 0 duplicate keys.",0,0,PASS,,
+G01_ROW_COUNTS,readings|units|ground_truth,Raw and clean row counts match,Row count is unchanged for each table.,0,0,PASS,,Total raw rows=46336; clean rows=46336.
+G02_UNCHANGED_VALUES,all tables,Unintended raw-to-clean differences,All raw columns and values not approved for change remain identical; helper flags are the only added columns.,0,0,PASS,,Cell-by-cell comparison excludes tool_wear_min; that column is checked separately.
+G03_TOOL_WEAR_ONLY_EXPECTED_CHANGES,readings,Only raw negative tool wear became missing,Exactly raw negative tool_wear_min cells become missing; every other tool-wear value is unchanged.,0,0,PASS,,Expected allowed changes: 25; observed raw-negative to clean-missing cells: 25.
+G04_RAW_HASHES,data/raw,Raw file hashes match run_manifest.json,SHA-256 for each raw CSV matches manifest raw_sha256.,0,0,PASS,,Matched hashes for 3 raw CSV files.
