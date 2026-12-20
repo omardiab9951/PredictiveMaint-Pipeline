@@ -36,3 +36,7 @@ The Random Forest has grouped-CV RMSE **22.15 ± 2.17** and MAE **15.94 ± 1.64*
 ## Limitations
 
 The dataset is synthetic, so results may not transfer to real machines. The test set has 20 machines, and the project evaluates one predictive model. RUL is an estimate for planning, not a guarantee.
+
+## Planning Board
+
+<img width="1964" height="1145" alt="Miro_Board" src="https://github.com/user-attachments/assets/4d04c124-e53f-420a-b854-bf66dac38985" />
