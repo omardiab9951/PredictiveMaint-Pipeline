@@ -1,108 +1,38 @@
 # PredictiveMaint-Pipeline
 
-University data-cleansing project for the synthetic "Machine Degradation" dataset. The project cleans and validates readings, units, and ground truth data, then estimates Remaining Useful Life (RUL).
+CET341 data-cleansing project using a synthetic machine-degradation dataset. The pipeline validates and prepares data for RUL estimation; modeling is complete, while final report, presentation, review, and submission work remain.
 
-This dataset is synthetic and for educational purposes only.
+## Project structure
 
-## Project Structure
-
+```text
+.gitignore
+requirements.txt
+data/raw/       provided immutable CSVs and dataset documentation
+data/clean/     readings_clean.csv, units_clean.csv, ground_truth_clean.csv
+data/processed/ model_ready.csv
+docs/           scrum_notes.md, master_progress_report_v1.3.md, master_progress_report_v1.4.md
+logs/           problem_list.md, change_log.csv, run_manifest.json, structural_audit.csv,
+                outlier_review.csv, outlier_flags.csv, validation_report.csv,
+                feature_log.csv, feature_validation_report.csv
+models/         random_forest.pkl
+notebooks/      01_ingest -> 02_eda -> 03_cleaning -> 04_validation -> 05_integration_features -> 06_modeling
+reports/        before_after_comparison.csv, model_results.csv, figures/
+src/            ingestion, cleaning, validation, integration, features, and modeling modules
+tests/          cleaning, validation, integration/features, and modeling tests
 ```
-System/
-├── README.md
-├── requirements.txt
-├── .gitignore
-├── data/
-│   ├── raw/            (read-only, provided externally)
-│   ├── clean/
-│   └── processed/
-├── notebooks/
-│   ├── 01_ingest.ipynb
-│   ├── 02_eda.ipynb
-│   ├── 03_cleaning.ipynb
-│   ├── 04_validation.ipynb
-│   ├── 05_integration_features.ipynb
-│   └── 06_modeling.ipynb
-├── src/
-│   ├── __init__.py
-│   ├── config.py
-│   ├── ingest.py
-│   ├── cleaning.py
-│   ├── validation.py
-│   ├── integration.py
-│   ├── features.py
-│   ├── modeling.py
-│   └── run_pipeline.py
-├── tests/
-│   └── test_cleaning.py
-├── logs/problem_list.md
-├── models/
-└── reports/
-    └── figures/
-```
-
-## Setup
-
-1. Create a virtual environment (your choice of name):
-   ```bash
-   python -m venv .venv
-   ```
-
-2. Activate the virtual environment:
-   - Windows: `.venv\Scripts\activate`
-   - macOS/Linux: `source .venv/bin/activate`
-
-3. Install dependencies:
-   ```bash
-   pip install -r requirements.txt
-   ```
 
 ## How to run
 
-Run notebooks in sequence: `ingest → eda → cleaning → validation → integration_features → modeling`.
+Run notebooks in order, `01_ingest` through `06_modeling`, then run:
 
-### Running the cleaning pipeline
-
-**Option 1: Notebook (recommended for exploration)**
 ```bash
-jupyter notebook notebooks/03_cleaning.ipynb
+python -m pytest tests/
 ```
 
-**Option 2: Python module (for automation)**
-```bash
-python -c "from src.cleaning import run_cleaning_pipeline; from config import RAW_DIR, CLEAN_DIR, LOGS_DIR, RANDOM_SEED; run_cleaning_pipeline(RAW_DIR, CLEAN_DIR, LOGS_DIR, seed=RANDOM_SEED)"
-```
+## Results
 
-### Running tests
-```bash
-pytest tests/test_cleaning.py -v
-```
+The Random Forest has grouped-CV RMSE **22.15 ± 2.17** and MAE **15.94 ± 1.64** cycles. On the held-out test split, its RMSE is **20.03** and MAE **14.82**; the mean dummy yardstick scores **69.86** RMSE and **58.87** MAE. Test RMSE by RUL band is **8.42** (0–25), **11.27** (25–50), **12.69** (50–100), and **25.20** (100+).
 
----
+## Limitations
 
-### Important notes for downstream modelling
-
-**CSV does not store dtypes.** When reloading cleaned data from CSV, dtypes will default to `object`/`float64`/`int64` as inferred by pandas. Use the helper function to restore the correct dtypes:
-
-```python
-from src.cleaning import recast_dtypes_on_load
-readings = pd.read_csv("data/clean/readings_clean.csv")
-units = pd.read_csv("data/clean/units_clean.csv")
-ground_truth = pd.read_csv("data/clean/ground_truth_clean.csv")
-readings, units, ground_truth = recast_dtypes_on_load(readings, units, ground_truth)
-```
-
-This restores:
-- `int64`: `cycle`, `rul_cycles`, `machine_failure`, `life_cycles`
-- `float64`: all sensor columns, `damage`
-- `string`: `unit_id`, `failure_mode`, `control_type`, `split`
-- `int8`: `tool_wear_invalid_negative`, `tool_wear_nonmonotonic`
-
-**Outlier thresholds:** The `outlier_review.csv` global thresholds are labelled **REVIEW ONLY - NOT FOR MODELLING**. Modelling thresholds must be computed from the 80 train machines only (use `review_outliers(..., train_only=True)`).
-
-**Leakage prevention:** Keep `failure_mode`, `machine_failure`, `life_cycles` and `damage` out of RUL input features. Split by `unit_id`, never by random cycles.
-
-**Structural missingness:** Vibration/torque/air temperature missingness follows `control_type` by design. Do NOT impute with global means or zeros.
-
-## Ingestion and EDA
-
-Run `notebooks/01_ingest.ipynb` to load and profile the raw tables. `notebooks/02_eda.ipynb` has two parts: validation and missingness, then exploratory data analysis. Both parts inspect the raw data without changing it; cleaning decisions and changes belong to `03_cleaning.ipynb`. The saved findings and evidence are recorded in `logs/problem_list.md`.
+The dataset is synthetic, so results may not transfer to real machines. The test set has 20 machines, and the project evaluates one predictive model. RUL is an estimate for planning, not a guarantee.
