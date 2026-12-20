@@ -1,0 +1,65 @@
+step,column,rows_affected,method,reason
+integration_join,unit_id + life_cycles + split,23118,Readings left join units many-to-one,Adds life and split reference fields without row multiplication.
+integration_join,unit_id + cycle + damage,23118,Readings left join ground truth one-to-one,Adds damage as a reference column without row multiplication.
+target_check,rul_cycles,23118,Compare existing target to life_cycles - cycle,Validates but does not recompute the RUL target.
+missing_indicator,was_missing_tool_wear_min,25,Record isna mask before filling,Preserves where clean input had no reading.
+forward_fill,tool_wear_min,0,Per-unit forward fill after stable cycle sort,Uses earlier cycles only; leaves leading gaps as NaN.
+rolling_mean_5,tool_wear_min_rolling_mean_5,23093,"Trailing 5 rows, min_periods=1",Window contains current and earlier cycles only.
+rolling_std_5,tool_wear_min_rolling_std_5,22993,"Trailing 5 rows, min_periods=2",At least two past/current observations are required.
+rolling_mean_10,tool_wear_min_rolling_mean_10,23093,"Trailing 10 rows, min_periods=1",Window contains current and earlier cycles only.
+rolling_std_10,tool_wear_min_rolling_std_10,22993,"Trailing 10 rows, min_periods=2",At least two past/current observations are required.
+difference_1,tool_wear_min_diff_1,22993,Per-unit diff(1),Uses current and earlier cycles only.
+difference_5,tool_wear_min_diff_5,22593,Per-unit diff(5),Uses current and earlier cycles only.
+slope_10,tool_wear_min_slope_10,22993,"Trailing 10-row least-squares slope, min_periods=2",Uses current and earlier cycles only.
+missing_indicator,was_missing_vibration_mm_s,9347,Record isna mask before filling,Preserves where clean input had no reading.
+forward_fill,vibration_mm_s,9292,Per-unit forward fill after stable cycle sort,Uses earlier cycles only; leaves leading gaps as NaN.
+rolling_mean_5,vibration_mm_s_rolling_mean_5,23063,"Trailing 5 rows, min_periods=1",Window contains current and earlier cycles only.
+rolling_std_5,vibration_mm_s_rolling_std_5,22963,"Trailing 5 rows, min_periods=2",At least two past/current observations are required.
+rolling_mean_10,vibration_mm_s_rolling_mean_10,23063,"Trailing 10 rows, min_periods=1",Window contains current and earlier cycles only.
+rolling_std_10,vibration_mm_s_rolling_std_10,22963,"Trailing 10 rows, min_periods=2",At least two past/current observations are required.
+difference_1,vibration_mm_s_diff_1,22963,Per-unit diff(1),Uses current and earlier cycles only.
+difference_5,vibration_mm_s_diff_5,22563,Per-unit diff(5),Uses current and earlier cycles only.
+slope_10,vibration_mm_s_slope_10,22963,"Trailing 10-row least-squares slope, min_periods=2",Uses current and earlier cycles only.
+missing_indicator,was_missing_torque_nm,7501,Record isna mask before filling,Preserves where clean input had no reading.
+forward_fill,torque_nm,7444,Per-unit forward fill after stable cycle sort,Uses earlier cycles only; leaves leading gaps as NaN.
+rolling_mean_5,torque_nm_rolling_mean_5,23061,"Trailing 5 rows, min_periods=1",Window contains current and earlier cycles only.
+rolling_std_5,torque_nm_rolling_std_5,22961,"Trailing 5 rows, min_periods=2",At least two past/current observations are required.
+rolling_mean_10,torque_nm_rolling_mean_10,23061,"Trailing 10 rows, min_periods=1",Window contains current and earlier cycles only.
+rolling_std_10,torque_nm_rolling_std_10,22961,"Trailing 10 rows, min_periods=2",At least two past/current observations are required.
+difference_1,torque_nm_diff_1,22961,Per-unit diff(1),Uses current and earlier cycles only.
+difference_5,torque_nm_diff_5,22561,Per-unit diff(5),Uses current and earlier cycles only.
+slope_10,torque_nm_slope_10,22961,"Trailing 10-row least-squares slope, min_periods=2",Uses current and earlier cycles only.
+missing_indicator,was_missing_process_temperature_k,0,Record isna mask before filling,Preserves where clean input had no reading.
+forward_fill,process_temperature_k,0,Per-unit forward fill after stable cycle sort,Uses earlier cycles only; leaves leading gaps as NaN.
+rolling_mean_5,process_temperature_k_rolling_mean_5,23118,"Trailing 5 rows, min_periods=1",Window contains current and earlier cycles only.
+rolling_std_5,process_temperature_k_rolling_std_5,23018,"Trailing 5 rows, min_periods=2",At least two past/current observations are required.
+rolling_mean_10,process_temperature_k_rolling_mean_10,23118,"Trailing 10 rows, min_periods=1",Window contains current and earlier cycles only.
+rolling_std_10,process_temperature_k_rolling_std_10,23018,"Trailing 10 rows, min_periods=2",At least two past/current observations are required.
+difference_1,process_temperature_k_diff_1,23018,Per-unit diff(1),Uses current and earlier cycles only.
+difference_5,process_temperature_k_diff_5,22618,Per-unit diff(5),Uses current and earlier cycles only.
+slope_10,process_temperature_k_slope_10,23018,"Trailing 10-row least-squares slope, min_periods=2",Uses current and earlier cycles only.
+missing_indicator,was_missing_air_temperature_k,6270,Record isna mask before filling,Preserves where clean input had no reading.
+forward_fill,air_temperature_k,6233,Per-unit forward fill after stable cycle sort,Uses earlier cycles only; leaves leading gaps as NaN.
+rolling_mean_5,air_temperature_k_rolling_mean_5,23081,"Trailing 5 rows, min_periods=1",Window contains current and earlier cycles only.
+rolling_std_5,air_temperature_k_rolling_std_5,22981,"Trailing 5 rows, min_periods=2",At least two past/current observations are required.
+rolling_mean_10,air_temperature_k_rolling_mean_10,23081,"Trailing 10 rows, min_periods=1",Window contains current and earlier cycles only.
+rolling_std_10,air_temperature_k_rolling_std_10,22981,"Trailing 10 rows, min_periods=2",At least two past/current observations are required.
+difference_1,air_temperature_k_diff_1,22981,Per-unit diff(1),Uses current and earlier cycles only.
+difference_5,air_temperature_k_diff_5,22581,Per-unit diff(5),Uses current and earlier cycles only.
+slope_10,air_temperature_k_slope_10,22981,"Trailing 10-row least-squares slope, min_periods=2",Uses current and earlier cycles only.
+missing_indicator,was_missing_rotational_speed_rpm,0,Record isna mask before filling,Preserves where clean input had no reading.
+forward_fill,rotational_speed_rpm,0,Per-unit forward fill after stable cycle sort,Uses earlier cycles only; leaves leading gaps as NaN.
+rolling_mean_5,rotational_speed_rpm_rolling_mean_5,23118,"Trailing 5 rows, min_periods=1",Window contains current and earlier cycles only.
+rolling_std_5,rotational_speed_rpm_rolling_std_5,23018,"Trailing 5 rows, min_periods=2",At least two past/current observations are required.
+rolling_mean_10,rotational_speed_rpm_rolling_mean_10,23118,"Trailing 10 rows, min_periods=1",Window contains current and earlier cycles only.
+rolling_std_10,rotational_speed_rpm_rolling_std_10,23018,"Trailing 10 rows, min_periods=2",At least two past/current observations are required.
+difference_1,rotational_speed_rpm_diff_1,23018,Per-unit diff(1),Uses current and earlier cycles only.
+difference_5,rotational_speed_rpm_diff_5,22618,Per-unit diff(5),Uses current and earlier cycles only.
+slope_10,rotational_speed_rpm_slope_10,23018,"Trailing 10-row least-squares slope, min_periods=2",Uses current and earlier cycles only.
+one_hot_control_type,control_type_A,23118,Fixed A/B/C indicator,Allowed current-row operating-mode feature.
+one_hot_control_type,control_type_B,23118,Fixed A/B/C indicator,Allowed current-row operating-mode feature.
+one_hot_control_type,control_type_C,23118,Fixed A/B/C indicator,Allowed current-row operating-mode feature.
+target_preserved,rul_cycles,23118,Copy existing target unchanged,Target was validated against life_cycles - cycle and not recomputed.
+reference_preserved,reference_life_cycles,23118,Retain as clearly named reference,Reference column is not in ALLOWED_FEATURES.
+reference_preserved,reference_damage,23118,Retain as clearly named reference,Reference column is not in ALLOWED_FEATURES.
+export,model_ready.csv,23118,CSV export,Writes only to data/processed; input clean tables are read-only.

@@ -1,0 +1,17 @@
+check_id,check,issues_found,status,notes,stage
+I01_ROW_COUNT,Clean readings join preserves the expected row count,0,PASS,Input rows=23118; output rows=23118; expected=23118.,integration
+I02_MACHINE_COUNT,Integrated data contains the expected machines,0,PASS,Observed machines=100; expected=100.,integration
+I03_UNIT_KEYS,Unit IDs match between readings and units,0,PASS,Unmatched unit IDs=0.,integration
+I04_CYCLE_KEYS,Ground-truth unit-cycle keys match readings,0,PASS,Symmetric key differences=0; unmatched joined rows=0.,integration
+I05_SPLIT_ALIGNMENT,Reading split matches units split,0,PASS,Rows with split mismatch=0.,integration
+I06_RUL_TARGET,Existing RUL equals life_cycles minus cycle,0,PASS,Mismatched target rows=0; rul_cycles was not recomputed.,integration
+F01_ROW_COUNT,Output row count matches integrated rows and expected size,0,PASS,Rows in=23118; rows out=23118; expected=23118.,features
+F02_UNIQUE_KEYS,unit_id and cycle are unique,0,PASS,Checks model-ready keys.,features
+F03_MACHINE_COUNT,Expected number of machines is retained,0,PASS,Observed machines=100; expected=100.,features
+F04_SPLIT_ALIGNMENT,Split metadata is unchanged from integrated data,0,PASS,Rows with split mismatch=0.,features
+F05_CYCLE_START,Every machine starts at cycle 1,0,PASS,Machines not starting at 1=0.,features
+F06_RUL_TARGET,Existing target is preserved and equals life_cycles - cycle,0,PASS,Target mismatches=0; no alternate target was calculated.,features
+F05_FUTURE_INVARIANCE,Changing sensor values after t does not change features through t,0,PASS,Perturbed future sensors for one unit after cycle 138; compared 138 earlier rows.,features
+F08_NO_INFINITIES,No feature values are infinite,0,PASS,Infinite values in allowed features=0.,features
+F09_FEATURE_ALLOWLIST,Allowed list contains no forbidden or missing features,0,PASS,Forbidden in allowed list=[]; missing generated features=[].,features
+F10_LEADING_NANS_ONLY,Remaining NaNs occur only before history/window availability,0,PASS,Unexpected NaNs after first available value=0.,features

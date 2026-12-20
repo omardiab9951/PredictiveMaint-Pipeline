@@ -68,6 +68,32 @@ SENSOR_COLUMNS = [
     "process_temperature_k", "air_temperature_k", "rotational_speed_rpm",
 ]
 
+# Metadata, target, labels, and references may be retained in model_ready.csv,
+# but these columns must never be passed as model inputs.
+FORBIDDEN_FEATURES = [
+    "rul_cycles", "machine_failure", "failure_mode", "damage",
+    "life_cycles", "split", "unit_id",
+]
+
+CONTROL_TYPE_FEATURES = [f"control_type_{value}" for value in ("A", "B", "C")]
+MISSING_INDICATOR_FEATURES = [f"was_missing_{sensor}" for sensor in SENSOR_COLUMNS]
+ROLLING_FEATURES = [
+    f"{sensor}_rolling_{stat}_{window}"
+    for sensor in SENSOR_COLUMNS
+    for window in (5, 10)
+    for stat in ("mean", "std")
+]
+DIFFERENCE_FEATURES = [
+    f"{sensor}_diff_{lag}" for sensor in SENSOR_COLUMNS for lag in (1, 5)
+]
+SLOPE_FEATURES = [f"{sensor}_slope_10" for sensor in SENSOR_COLUMNS]
+ALLOWED_FEATURES = [
+    "cycle", *SENSOR_COLUMNS, *CONTROL_TYPE_FEATURES,
+    *MISSING_INDICATOR_FEATURES, *ROLLING_FEATURES,
+    *DIFFERENCE_FEATURES, *SLOPE_FEATURES,
+]
+REFERENCE_COLUMNS = ["reference_life_cycles", "reference_damage"]
+
 # Leakage columns (must be kept out of RUL input features)
 LEAKAGE_COLUMNS = {
     "readings": [RUL_COL, FAILURE_MODE_COL, FAILURE_COL],
