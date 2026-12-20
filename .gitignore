@@ -1,5 +1,8 @@
-__pycache__/
+﻿__pycache__/
 .ipynb_checkpoints/
 .venv/
 *.pyc
-temp_*/
+temp_*
+.DS_Store
+.pytest_cache/
+_backup_before_merge/
