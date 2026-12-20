@@ -4,6 +4,8 @@
 **Issue date:** 20 December 2026  
 **Development status:** In Progress
 
+Pipeline entry points are notebooks `01_ingest` through `06_modeling`, run in order.
+
 ## Status key
 
 - **Completed (deliverable done; peer review and Git merge pending):** deliverable evidence is recorded; review and merge evidence remain pending.

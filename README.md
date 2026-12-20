@@ -23,7 +23,7 @@ tests/          cleaning, validation, integration/features, and modeling tests
 
 ## How to run
 
-Run notebooks in order, `01_ingest` through `06_modeling`, then run:
+The pipeline entry points are notebooks `01_ingest` through `06_modeling`, run in order. Then run:
 
 ```bash
 python -m pytest tests/
