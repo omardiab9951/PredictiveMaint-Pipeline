@@ -1,0 +1,29 @@
+Metric,Scope,Raw,Clean,Change,Explanation
+Rows,readings,23118,23118,+0,No observations were dropped.
+Columns,readings,13,15,+2,Readings gains the two audit flag columns; other tables keep their columns.
+Missing cells (total),readings,23118,23143,+25,The 25 additional missing cells are invalid negative tool wear set to missing; rows remain.
+Duplicate rows,readings,0,0,+0,No duplicate rows were removed.
+Dtypes changed,readings,0,4,+4,"unit_id, failure_mode, control_type, split"
+Rows,units,100,100,+0,No observations were dropped.
+Columns,units,4,4,+0,Readings gains the two audit flag columns; other tables keep their columns.
+Missing cells (total),units,0,0,+0,The 25 additional missing cells are invalid negative tool wear set to missing; rows remain.
+Duplicate rows,units,0,0,+0,No duplicate rows were removed.
+Dtypes changed,units,0,3,+3,"unit_id, split, failure_mode"
+Rows,ground_truth,23118,23118,+0,No observations were dropped.
+Columns,ground_truth,3,3,+0,Readings gains the two audit flag columns; other tables keep their columns.
+Missing cells (total),ground_truth,0,0,+0,The 25 additional missing cells are invalid negative tool wear set to missing; rows remain.
+Duplicate rows,ground_truth,0,0,+0,No duplicate rows were removed.
+Dtypes changed,ground_truth,0,1,+1,unit_id
+Missing cells: tool_wear_min,readings,0,25,+25,Structural missingness is preserved; tool wear gains the 25 invalid-value NaNs.
+Missing cells: vibration_mm_s,readings,9347,9347,+0,Structural missingness is preserved; tool wear gains the 25 invalid-value NaNs.
+Missing cells: torque_nm,readings,7501,7501,+0,Structural missingness is preserved; tool wear gains the 25 invalid-value NaNs.
+Missing cells: process_temperature_k,readings,0,0,+0,Structural missingness is preserved; tool wear gains the 25 invalid-value NaNs.
+Missing cells: air_temperature_k,readings,6270,6270,+0,Structural missingness is preserved; tool wear gains the 25 invalid-value NaNs.
+Missing cells: rotational_speed_rpm,readings,0,0,+0,Structural missingness is preserved; tool wear gains the 25 invalid-value NaNs.
+Invalid values: negative tool wear,readings,25,0,-25,Negative values become missing and are identified by tool_wear_invalid_negative.
+IQR flags: tool_wear_min,all rows; bounds from training machines,38,38,+0,Review only; same training-derived bounds used for both snapshots.
+IQR flags: vibration_mm_s,all rows; bounds from training machines,672,672,+0,Review only; same training-derived bounds used for both snapshots.
+IQR flags: torque_nm,all rows; bounds from training machines,70,70,+0,Review only; same training-derived bounds used for both snapshots.
+IQR flags: process_temperature_k,all rows; bounds from training machines,1993,1993,+0,Review only; same training-derived bounds used for both snapshots.
+IQR flags: air_temperature_k,all rows; bounds from training machines,104,104,+0,Review only; same training-derived bounds used for both snapshots.
+IQR flags: rotational_speed_rpm,all rows; bounds from training machines,184,184,+0,Review only; same training-derived bounds used for both snapshots.

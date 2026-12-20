@@ -29,7 +29,7 @@ from cleaning import (
     flag_nonmonotonic_tool_wear, review_outliers,
     normalize_dtypes, consistency_checks, validate_keys,
     validate_schema, baseline_report, handle_duplicates,
-    check_sort_order, final_integrity_checks
+    check_sort_order, final_integrity_checks, validate_categories
 )
 
 
@@ -261,6 +261,27 @@ def test_split_consistency(raw_data):
     # If we get here, no exception raised
 
 
+def test_category_values_require_exact_spelling():
+    readings = pd.DataFrame({
+        "control_type": ["A", " a"],
+        "split": ["train", "test"],
+        "failure_mode": ["none", "tool_wear"],
+    })
+    units = pd.DataFrame({
+        "split": ["train", "test"],
+        "failure_mode": ["none", "tool_wear"],
+    })
+    log = ChangeLog()
+
+    validate_categories(readings, units, log)
+
+    control_check = next(e for e in log.entries
+                         if e["table"] == "readings" and e["column"] == "control_type")
+    assert control_check["status"] == "warning"
+    assert control_check["affected_rows"] == 1
+    assert readings.loc[1, "control_type"] == " a"  # Validation does not rewrite data.
+
+
 # --------------------------------------------------------------------------- #
 # Outlier review tests
 # --------------------------------------------------------------------------- #
@@ -294,7 +315,7 @@ def test_outlier_review_train_only(copied_raw):
 
     # Train machines have fewer observations
     assert train_global["observed_values"].sum() < all_global["observed_values"].sum()
-    assert "train_only" in train_summary["source"].iloc[0]
+    assert "80 training machines" in train_summary["source"].iloc[0]
 
 
 def test_outlier_review_labeled_review_only(copied_raw):
@@ -347,6 +368,7 @@ def test_full_pipeline_outputs_exist(copied_raw):
     assert (copied_raw["logs"] / "change_log.csv").exists()
     assert (copied_raw["logs"] / "structural_audit.csv").exists()
     assert (copied_raw["logs"] / "outlier_review.csv").exists()
+    assert (copied_raw["logs"] / "outlier_flags.csv").exists()
     assert (copied_raw["logs"] / "run_manifest.json").exists()
 
 

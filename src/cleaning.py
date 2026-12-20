@@ -51,6 +51,12 @@ KEYS = {
 FLAG_INVALID = "tool_wear_invalid_negative"
 FLAG_NONMONO = "tool_wear_nonmonotonic"
 
+CATEGORY_EXPECTED = {
+    "control_type": {"A", "B", "C"},
+    "split": {"train", "test"},
+    "failure_mode": {"none", "tool_wear", "heat_dissipation", "power", "overstrain"},
+}
+
 LEAKAGE_COLUMNS = {
     "readings": ["failure_mode", "machine_failure"],
     "units": ["life_cycles", "failure_mode"],
@@ -397,6 +403,32 @@ def consistency_checks(readings, units, ground_truth, log: ChangeLog, strict: bo
     print("Consistency checks complete.")
 
 
+def validate_categories(readings: pd.DataFrame, units: pd.DataFrame,
+                        log: ChangeLog, strict: bool = False) -> None:
+    """Check exact categorical spellings without changing source values."""
+    invalid_total = 0
+    for table, frame, columns in (
+        ("readings", readings, ("control_type", "split", "failure_mode")),
+        ("units", units, ("split", "failure_mode")),
+    ):
+        for column in columns:
+            values = frame[column].astype("string")
+            invalid = values.isna() | ~values.isin(CATEGORY_EXPECTED[column])
+            count = int(invalid.sum())
+            invalid_total += count
+            reason = f"Expected exact values: {sorted(CATEGORY_EXPECTED[column])}; whitespace and case variants are invalid."
+            if count:
+                log.warn("categories", table, column, "category_domain_check", count,
+                         reason, "Exact set membership; no trimming or case conversion.")
+                if strict:
+                    raise ValueError(f"{table}.{column}: {count} invalid category value(s).")
+            else:
+                log.add("categories", table, column, "category_domain_check", 0,
+                        reason, "Exact set membership; no trimming or case conversion.",
+                        status="passed")
+    print(f"Category checks complete; invalid category values: {invalid_total}")
+
+
 def _iqr_stats(values: pd.Series) -> dict | None:
     v = values.dropna()
     if v.empty:
@@ -447,9 +479,9 @@ def review_outliers(readings: pd.DataFrame, units: pd.DataFrame, log: ChangeLog,
 
     summary = pd.DataFrame(rows)
     if train_only:
-        summary["source"] = "train_only (80 machines)"
+        summary["source"] = "80 training machines (split == train) (REVIEW ONLY - NOT FOR MODELLING)"
     else:
-        summary["source"] = "all_machines (100 machines) - REVIEW ONLY - NOT FOR MODELLING"
+        summary["source"] = "all 100 machines (REVIEW ONLY - NOT FOR MODELLING)"
     log.add("outliers", "readings", ",".join(SENSOR_COLUMNS), "iqr_review_only",
             int(summary.loc[summary["scope"] == "global", "potential_outliers"].sum()),
             "Potential statistical outliers, not confirmed errors; retained unchanged.",
@@ -458,6 +490,30 @@ def review_outliers(readings: pd.DataFrame, units: pd.DataFrame, log: ChangeLog,
     print(summary[summary["scope"] == "global"].round(3).to_string(index=False))
     print("Outliers retained unchanged; see outlier_review.csv for grouped views.")
     return summary
+
+
+def create_outlier_flags(readings: pd.DataFrame, units: pd.DataFrame,
+                         log: ChangeLog) -> pd.DataFrame:
+    """Flag sensor values using per-sensor IQR bounds fitted on train machines."""
+    train_ids = units.loc[units["split"] == "train", "unit_id"]
+    train = readings[readings["unit_id"].isin(train_ids)]
+    flags = readings[["unit_id", "cycle"]].copy()
+    flag_columns = []
+    for sensor in SENSOR_COLUMNS:
+        observed = train[sensor].dropna()
+        q1, q3 = observed.quantile([0.25, 0.75])
+        lower, upper = q1 - 1.5 * (q3 - q1), q3 + 1.5 * (q3 - q1)
+        column = f"{sensor}_outlier"
+        flags[column] = (readings[sensor].notna() &
+                         ((readings[sensor] < lower) | (readings[sensor] > upper))).astype("int8")
+        flag_columns.append(column)
+    affected_rows = int(flags[flag_columns].any(axis=1).sum())
+    log.add("outliers", "readings", ",".join(SENSOR_COLUMNS),
+            "training_iqr_row_flags_created", affected_rows,
+            "Per-row review flags; no values or rows changed.",
+            "1.5*IQR bounds fitted on 80 training machines, applied to all rows.",
+            status="reviewed")
+    return flags
 
 
 def assert_columns_preserved(clean: pd.DataFrame, raw: pd.DataFrame, name: str,
@@ -515,7 +571,8 @@ def final_integrity_checks(readings, units, ground_truth, raw: dict, removed: di
 
 
 def save_outputs(clean_dir: Path, log_dir: Path, readings, units, ground_truth,
-                 log: ChangeLog, structural_audit, outlier_summary) -> list[Path]:
+                 log: ChangeLog, structural_audit, outlier_summary,
+                 outlier_flags) -> list[Path]:
     clean_dir.mkdir(parents=True, exist_ok=True)
     log_dir.mkdir(parents=True, exist_ok=True)
     paths = {
@@ -524,6 +581,7 @@ def save_outputs(clean_dir: Path, log_dir: Path, readings, units, ground_truth,
         clean_dir / "ground_truth_clean.csv": ground_truth,
         log_dir / "structural_audit.csv": structural_audit,
         log_dir / "outlier_review.csv": outlier_summary,
+        log_dir / "outlier_flags.csv": outlier_flags,
     }
     for path, df in paths.items():
         df.to_csv(path, index=False)
@@ -607,10 +665,14 @@ def run_cleaning_pipeline(raw_dir: Path, clean_dir: Path, log_dir: Path,
     normalize_dtypes(readings, units, ground_truth, log)
 
     banner("10. Consistency checks")
+    validate_categories(readings, units, log, strict)
     consistency_checks(readings, units, ground_truth, log, strict)
 
     banner("11. Outlier review (retain only)")
-    outlier_summary = review_outliers(readings, units, log, train_only=False)
+    all_machine_review = review_outliers(readings, units, log, train_only=False)
+    training_review = review_outliers(readings, units, log, train_only=True)
+    outlier_summary = pd.concat([all_machine_review, training_review], ignore_index=True)
+    outlier_flags = create_outlier_flags(readings, units, log)
 
     banner("12. Final integrity checks")
     final_integrity_checks(readings, units, ground_truth, raw_frames, removed, negative_count, log)
@@ -622,7 +684,7 @@ def run_cleaning_pipeline(raw_dir: Path, clean_dir: Path, log_dir: Path,
             "Raw file SHA-256 identical before and after run.", "hashlib.sha256.",
             status="passed")
     written = save_outputs(clean, logs, readings, units, ground_truth,
-                           log, structural_audit, outlier_summary)
+                           log, structural_audit, outlier_summary, outlier_flags)
 
     manifest = {
         "run_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
@@ -673,13 +735,14 @@ Handoff notes for modelling
 * `tool_wear_nonmonotonic` marks rows whose wear decreased within a unit; values unchanged.
 * Keep failure_mode, machine_failure, life_cycles and damage out of RUL input features
   (target / post-failure leakage). Prefer unit-level splits to avoid leakage across cycles.
-* Global outlier thresholds in outlier_review.csv are labelled REVIEW ONLY - NOT FOR MODELLING.
-  Modelling thresholds must be computed from the 80 train machines only.
+* Outlier review shows all-machine and training-only scopes; per-row flags use 80 training-machine thresholds.
+  Any threshold used to modify data must be fitted on training machines; none is used to modify values here.
 """)
     return {
         "readings": readings,
         "units": units,
         "ground_truth": ground_truth,
+        "outlier_flags": outlier_flags,
         "log": log,
         "manifest": manifest,
         "written": written,
