@@ -102,3 +102,7 @@ This restores:
 **Leakage prevention:** Keep `failure_mode`, `machine_failure`, `life_cycles` and `damage` out of RUL input features. Split by `unit_id`, never by random cycles.
 
 **Structural missingness:** Vibration/torque/air temperature missingness follows `control_type` by design. Do NOT impute with global means or zeros.
+
+## Ingestion and EDA
+
+Run `notebooks/01_ingest.ipynb` to load and profile the raw tables. `notebooks/02_eda.ipynb` has two parts: validation and missingness, then exploratory data analysis. Both parts inspect the raw data without changing it; cleaning decisions and changes belong to `03_cleaning.ipynb`. The saved findings and evidence are recorded in `logs/problem_list.md`.
