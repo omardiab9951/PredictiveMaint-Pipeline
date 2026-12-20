@@ -1,42 +1,157 @@
 # PredictiveMaint-Pipeline
 
-CET341 data-cleansing project using a synthetic machine-degradation dataset. The pipeline validates and prepares data for RUL estimation; modeling is complete, while final report, presentation, review, and submission work remain.
+**A data-cleansing and preparation pipeline for predictive maintenance, ending with a model that estimates Remaining Useful Life (RUL).**
 
-## Project structure
+Course project for CET341 Data Cleansing. The main focus is turning unreliable machine sensor data into a clean, validated, model-ready dataset. Every step is documented, tested, and repeatable.
+
+---
+
+## 1. The Problem
+
+A factory runs 100 machines, and each one records sensor readings every cycle (vibration, torque, temperature, rotational speed, tool wear). If wear goes unnoticed, a machine can fail without warning. That causes downtime, expensive emergency repairs, late orders, and safety risks.
+
+Fixed-calendar servicing does not solve this. It services healthy machines too early and misses machines that wear out sooner than expected.
+
+The sensor data itself is also unreliable:
+
+- Sensor readings are missing, in a pattern that depends on the machine's control type.
+- Some values are physically impossible (negative tool wear).
+- Several tables must be aligned by machine and cycle.
+- Leakage is easy to introduce when the data is prepared carelessly for modeling.
+
+## 2. The Solution
+
+A reproducible pipeline that **inspects, cleans, validates, and prepares** the data, then trains a model to estimate how many cycles a machine has left before it fails.
+
+| Goal | How we handle it |
+|---|---|
+| Find the data problems | Profiling, validation checks, and EDA with evidence for every issue |
+| Fix them safely | Documented, per-problem cleaning decisions, with a change log; raw files are never modified |
+| Prove the fix worked | 49 pass/fail checks, run on raw and clean data side by side |
+| Avoid leakage | Features use only the current and earlier cycles; evaluation splits by machine |
+| Estimate RUL | A Random Forest regressor compared against a simple baseline |
+
+## 3. The Dataset
+
+**Machine Degradation** (synthetic, CC0 public domain). Source: [Hugging Face](https://huggingface.co/datasets/rasinmuhammed/predictive-maintenance-remaining-useful-life).
+
+| File | Rows | Columns | Content |
+|---|---:|---:|---|
+| `readings.csv` | 23,118 | 13 | Sensor readings per machine and cycle, RUL, failure label |
+| `units.csv` | 100 | 4 | Machine lifetime, failure mode, train/test assignment |
+| `ground_truth.csv` | 23,118 | 3 | Simulated internal damage per machine and cycle |
+| **Total** | **46,336** | **20** | Three tables linked by `unit_id` (and `cycle`) |
+
+The dataset is synthetic. Results may not transfer to real factory equipment.
+
+## 4. System Architecture
 
 ```text
-.gitignore
-requirements.txt
-data/raw/       provided immutable CSVs and dataset documentation
-data/clean/     readings_clean.csv, units_clean.csv, ground_truth_clean.csv
-data/processed/ model_ready.csv
-docs/           scrum_notes.md, master_progress_report_v1.3.md, master_progress_report_v1.4.md
-logs/           problem_list.md, change_log.csv, run_manifest.json, structural_audit.csv,
-                outlier_review.csv, outlier_flags.csv, validation_report.csv,
-                feature_log.csv, feature_validation_report.csv
-models/         random_forest.pkl
-notebooks/      01_ingest -> 02_eda -> 03_cleaning -> 04_validation -> 05_integration_features -> 06_modeling
-reports/        before_after_comparison.csv, model_results.csv, figures/
-src/            ingestion, cleaning, validation, integration, features, and modeling modules
-tests/          cleaning, validation, integration/features, and modeling tests
+ data/raw (never edited)
+        |
+        v
+ 01_ingest ------> 02_eda ------> 03_cleaning ------> 04_validation
+ load + profile    problems +     fix with a          pass/fail checks,
+                   validation,    change log          raw vs clean
+                   EDA charts           |
+                                        v
+                               data/clean/*.csv
+                                        |
+                                        v
+                     05_integration_features ------> 06_modeling
+                     join tables, RUL target,        Random Forest,
+                     past-only features              grouped cross-validation
+                                |                            |
+                                v                            v
+                     data/processed/model_ready.csv   models/ + reports/
 ```
 
-## How to run
+| Stage | Notebook | What it produces |
+|---|---|---|
+| Ingestion | `01_ingest` | Shapes, data types, data dictionary, missing values, duplicates |
+| EDA and validation | `02_eda` | Integrity checks, problem list (`logs/problem_list.md`), charts |
+| Cleaning | `03_cleaning` | Clean CSVs, change log, outlier flags, before/after comparison |
+| Validation | `04_validation` | `logs/validation_report.csv` (49 checks, raw vs clean) |
+| Integration and features | `05_integration_features` | `data/processed/model_ready.csv` (58 features) |
+| Modeling | `06_modeling` | Trained model, `reports/model_results.csv`, charts |
 
-The pipeline entry points are notebooks `01_ingest` through `06_modeling`, run in order. Then run:
+## 5. Key Findings
+
+**Data quality**
+- **Structural missingness:** vibration (40.43%), torque (32.45%) and air temperature (27.12%) are each missing for exactly one control type (A, B, C). This is a pattern, not random noise, so it is preserved and not imputed with an average.
+- **Invalid values:** 25 negative tool-wear readings, all in the first cycles. They are set to missing and logged.
+- **Integrity:** no duplicate records or keys, and all tables align perfectly.
+- **Class imbalance:** only 0.43% of rows are failure events (230:1).
+- **Outliers:** flagged and kept, because they look like genuine degradation, not sensor errors.
+
+**Validation:** 49 of 49 checks pass on the cleaned data; the raw data fails the tool-wear range check with 25 issues.
+
+## 6. Model and Results
+
+- **Task:** predict RUL (cycles remaining) from past sensor behavior.
+- **Model:** Random Forest Regressor (58 past-only features), compared with a baseline that always predicts the training mean.
+- **Evaluation:** Group K-Fold (5 folds) by machine on 80 training machines, then one final test on 20 unseen machines.
+
+| | CV RMSE | CV MAE | Test RMSE | Test MAE |
+|---|---:|---:|---:|---:|
+| **Random Forest** | 22.15 ± 2.17 | 15.94 ± 1.64 | **20.03** | **14.82** |
+| Baseline (mean) | 75.84 | 63.61 | 69.86 | 58.87 |
+
+The model is most accurate close to failure, which is when a warning matters most:
+
+| RUL band (cycles) | 0–25 | 25–50 | 50–100 | 100+ |
+|---|---:|---:|---:|---:|
+| Test RMSE | 8.42 | 11.27 | 12.69 | 25.20 |
+
+## 7. Project Structure
+
+```text
+data/raw/         original CSVs and dataset documentation (never modified)
+data/clean/       readings_clean.csv, units_clean.csv, ground_truth_clean.csv
+data/processed/   model_ready.csv
+notebooks/        01_ingest -> 02_eda -> 03_cleaning -> 04_validation
+                  -> 05_integration_features -> 06_modeling
+src/              reusable code: cleaning, validation, integration, features, modeling
+tests/            automated tests for each stage
+logs/             problem list, change log, validation and feature reports, run manifest
+reports/          before/after comparison, model results, figures
+models/           trained Random Forest (random_forest.pkl)
+docs/             progress report and Scrum notes
+```
+
+## 8. How to Run
+
+```bash
+git clone https://github.com/omardiab9951/PredictiveMaint-Pipeline.git
+cd PredictiveMaint-Pipeline
+python -m venv .venv
+.venv\Scripts\activate          # Windows (macOS/Linux: source .venv/bin/activate)
+pip install -r requirements.txt
+```
+
+Run the notebooks in `notebooks/` in numerical order (01 to 06), then run the tests:
 
 ```bash
 python -m pytest tests/
 ```
 
-## Results
+To reuse the trained model:
 
-The Random Forest has grouped-CV RMSE **22.15 ± 2.17** and MAE **15.94 ± 1.64** cycles. On the held-out test split, its RMSE is **20.03** and MAE **14.82**; the mean dummy yardstick scores **69.86** RMSE and **58.87** MAE. Test RMSE by RUL band is **8.42** (0–25), **11.27** (25–50), **12.69** (50–100), and **25.20** (100+).
+```python
+import joblib
+model = joblib.load("models/random_forest.pkl")
+```
 
-## Limitations
+## 9. Reproducibility and Safeguards
 
-The dataset is synthetic, so results may not transfer to real machines. The test set has 20 machines, and the project evaluates one predictive model. RUL is an estimate for planning, not a guarantee.
+- Raw data is never modified. Hashes are stored in `logs/run_manifest.json`.
+- Every cleaning change is recorded in `logs/change_log.csv` with counts and reasons.
+- A fixed random seed (2026) is used everywhere.
+- Features never use future cycles. Forbidden inputs (`rul_cycles`, `machine_failure`, `failure_mode`, `damage`, `life_cycles`, `split`, `unit_id`) are blocked by tests.
 
-## Planning Board
+## 10. Limitations
 
-<img width="1964" height="1145" alt="Miro_Board" src="https://github.com/user-attachments/assets/4d04c124-e53f-420a-b854-bf66dac38985" />
+- The dataset is synthetic, so results may not carry over to real machines.
+- The test set contains only 20 machines.
+- One model is evaluated; vibration is its dominant feature.
+- RUL is an estimate for planning, not a guarantee of when a failure will happen.
